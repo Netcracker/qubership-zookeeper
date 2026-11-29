@@ -1,0 +1,69 @@
+global:
+  tls:
+    enabled: true
+  secrets:
+    zooKeeper:
+      adminUsername: admin
+      adminPassword: admin
+      clientUsername: client
+      clientPassword: client
+    backupDaemon:
+      username: admin
+      password: admin
+zooKeeper:
+  disruptionBudget:
+    enabled: true
+  storage:
+    volumes:
+      - pv-zookeeper-1
+      - pv-zookeeper-2
+      - pv-zookeeper-3
+    labels:
+      - zookeeper-node=1
+      - zookeeper-node=2
+      - zookeeper-node=3
+    className:
+      - standard
+    nodes:
+      - node-1
+      - node-2
+      - node-3
+  snapshotStorage:
+    persistentVolumeType: predefined
+    persistentVolumeName: pv-zookeeper-snapshots
+    persistentVolumeClaimName: pvc-zookeeper-snapshots
+    storageClass: standard
+backupDaemon:
+  install: true
+  backupStorage:
+    persistentVolumeType: predefined
+    persistentVolumeName: pv-zookeeper-snapshots
+    persistentVolumeClaimName: pvc-zookeeper-snapshots
+    storageClass: standard
+  s3:
+    enabled: true
+    url: https://s3.example.com
+    sslCert: ZmFrZS1zMy1jYQ==
+    bucket: zookeeper-backups
+    keyId: example-key-id
+    keySecret: example-key-secret
+  s3Aliases:
+    - name: secondary
+      spec:
+        default: true
+        storageProvider: aws
+        storageServerUrl: https://s3-secondary.example.com
+        storageBucket: zookeeper-backups-secondary
+        storageRegion: region-1
+        storageUsername: example-key-id
+      secretContent:
+        storagePassword: example-key-secret
+integrationTests:
+  install: true
+  pvType: predefined
+  atpReport:
+    enabled: true
+    atpStorage:
+      bucket: example-atp-bucket
+      username: example-key-id
+      password: example-key-secret
