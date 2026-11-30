@@ -1,5 +1,9 @@
 lockfile_version: '1'
-apm_version: 0.35.0
+apm_version: 0.39.1
+manifest_targets:
+- claude
+- copilot
+- cursor
 dependencies:
 - repo_url: _local/troubleshoot-zookeeper
   name: troubleshoot-zookeeper
@@ -39,6 +43,32 @@ dependencies:
   local_path: ./agent-packages/troubleshoot-zookeeper/
   content_hash: sha256:a560306d03e561f8fd271e2ed2d49053769afe8fd1f6ab6bc68f064322021b3e
   is_dev: true
+- repo_url: _local/validate-helm-chart
+  name: validate-helm-chart
+  version: 1.0.0
+  package_type: apm_package
+  deployed_files:
+  - .agents/skills/validate-helm-chart
+  - .agents/skills/validate-helm-chart/SKILL.md
+  - .claude/rules/validate-helm-chart.md
+  - .claude/skills/validate-helm-chart
+  - .claude/skills/validate-helm-chart/SKILL.md
+  - .cursor/rules/validate-helm-chart.mdc
+  - .github/instructions/validate-helm-chart.instructions.md
+  deployed_file_hashes:
+    .agents/skills/validate-helm-chart/SKILL.md: sha256:8a5b9b7845e08ceb3bdb576ab0bbbd6051d05bbe3a3916b8879ed08e5821355f
+    .claude/rules/validate-helm-chart.md: sha256:541d0c01a648a16d9ce2740a4539646eb881cc971521498269c8e99996c8f061
+    .claude/skills/validate-helm-chart/SKILL.md: sha256:8a5b9b7845e08ceb3bdb576ab0bbbd6051d05bbe3a3916b8879ed08e5821355f
+    .cursor/rules/validate-helm-chart.mdc: sha256:482077ce3ca1340c6da9011b4874d2fcca40771ca44c96dd8c43e7dc4987a7be
+    .github/instructions/validate-helm-chart.instructions.md: sha256:6df21358e5c6b5280ffd3abd5e3df20df616b5cf31c240ca2eae4c75459608ba
+  source: local
+  local_path: ./agent-packages/validate-helm-chart/
+  content_hash: sha256:a7bfd69959bb72f4cd7aaca888f57748e6f804bb7573c9de3b37de2861f48107
+  is_dev: true
+  package_targets:
+  - claude
+  - copilot
+  - cursor
 deployments:
 - kind: project-relative
   target: claude
@@ -49,6 +79,15 @@ deployments:
   - ./agent-packages/troubleshoot-zookeeper/
   active_owner: ./agent-packages/troubleshoot-zookeeper/
   content_hash: sha256:6830f8a782dc3cbe9e899530c362184c9b858dc5e4e47fee90c7fe2586778829
+- kind: project-relative
+  target: claude
+  value: .claude/rules/validate-helm-chart.md
+  runtime: null
+  scope: project
+  owners:
+  - ./agent-packages/validate-helm-chart/
+  active_owner: ./agent-packages/validate-helm-chart/
+  content_hash: sha256:541d0c01a648a16d9ce2740a4539646eb881cc971521498269c8e99996c8f061
 - kind: project-relative
   target: claude
   value: .claude/skills/troubleshoot-zookeeper
@@ -103,6 +142,24 @@ deployments:
   - ./agent-packages/troubleshoot-zookeeper/
   active_owner: ./agent-packages/troubleshoot-zookeeper/
   content_hash: sha256:64447bbd46d02f4cb8135f86fede9581d1b62a2a38d7b910599426386bc1003a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/validate-helm-chart
+  runtime: null
+  scope: project
+  owners:
+  - ./agent-packages/validate-helm-chart/
+  active_owner: ./agent-packages/validate-helm-chart/
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/validate-helm-chart/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./agent-packages/validate-helm-chart/
+  active_owner: ./agent-packages/validate-helm-chart/
+  content_hash: sha256:8a5b9b7845e08ceb3bdb576ab0bbbd6051d05bbe3a3916b8879ed08e5821355f
 - kind: project-relative
   target: copilot
   value: .agents/skills/troubleshoot-zookeeper
@@ -159,6 +216,24 @@ deployments:
   content_hash: sha256:64447bbd46d02f4cb8135f86fede9581d1b62a2a38d7b910599426386bc1003a
 - kind: project-relative
   target: copilot
+  value: .agents/skills/validate-helm-chart
+  runtime: null
+  scope: project
+  owners:
+  - ./agent-packages/validate-helm-chart/
+  active_owner: ./agent-packages/validate-helm-chart/
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/validate-helm-chart/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./agent-packages/validate-helm-chart/
+  active_owner: ./agent-packages/validate-helm-chart/
+  content_hash: sha256:8a5b9b7845e08ceb3bdb576ab0bbbd6051d05bbe3a3916b8879ed08e5821355f
+- kind: project-relative
+  target: copilot
   value: .github/instructions/troubleshoot-zookeeper.instructions.md
   runtime: null
   scope: project
@@ -166,6 +241,15 @@ deployments:
   - ./agent-packages/troubleshoot-zookeeper/
   active_owner: ./agent-packages/troubleshoot-zookeeper/
   content_hash: sha256:4cbba4156508e8527cce92423556e1a09d0ea9f9ce45974d345020149198ec9d
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/validate-helm-chart.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - ./agent-packages/validate-helm-chart/
+  active_owner: ./agent-packages/validate-helm-chart/
+  content_hash: sha256:6df21358e5c6b5280ffd3abd5e3df20df616b5cf31c240ca2eae4c75459608ba
 - kind: project-relative
   target: cursor
   value: .cursor/rules/troubleshoot-zookeeper.mdc
@@ -175,3 +259,12 @@ deployments:
   - ./agent-packages/troubleshoot-zookeeper/
   active_owner: ./agent-packages/troubleshoot-zookeeper/
   content_hash: sha256:4b640e2990c7f4570b49a7f6f3ad250e9501ea567e762860204967ca5f94a666
+- kind: project-relative
+  target: cursor
+  value: .cursor/rules/validate-helm-chart.mdc
+  runtime: null
+  scope: project
+  owners:
+  - ./agent-packages/validate-helm-chart/
+  active_owner: ./agent-packages/validate-helm-chart/
+  content_hash: sha256:482077ce3ca1340c6da9011b4874d2fcca40771ca44c96dd8c43e7dc4987a7be
