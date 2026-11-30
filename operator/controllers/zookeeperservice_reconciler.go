@@ -18,8 +18,7 @@ import (
 	"context"
 	"fmt"
 	"maps"
-	"strconv"
-	"strings"
+	"regexp"
 
 	zookeeperservice "github.com/Netcracker/qubership-zookeeper/operator/api/v1"
 	"github.com/Netcracker/qubership-zookeeper/operator/controllers/provider"
@@ -131,7 +130,13 @@ func (r *ZooKeeperServiceReconciler) updatePersistentVolumeClaim(foundPersistent
 }
 
 func growServerDataClaim(found, desired *corev1.PersistentVolumeClaim, crName string) (bool, error) {
-	if !serverDataClaim(crName, found.Name) {
+	isServerData, err := serverDataClaim(crName, found.Name)
+	if err != nil {
+		log.Error(err, "Failed to match server data persistent volume claim name",
+			"PersistentVolumeClaim.Name", found.Name, "ZooKeeperService.Name", crName)
+		return false, err
+	}
+	if !isServerData {
 		return false, nil
 	}
 	next := desired.Spec.Resources.Requests[corev1.ResourceStorage]
@@ -149,10 +154,9 @@ func growServerDataClaim(found, desired *corev1.PersistentVolumeClaim, crName st
 	return true, nil
 }
 
-func serverDataClaim(crName, claimName string) bool {
-	prefix := fmt.Sprintf("pvc-%s-", crName)
-	id, err := strconv.Atoi(strings.TrimPrefix(claimName, prefix))
-	return err == nil && strings.HasPrefix(claimName, prefix) && claimName == fmt.Sprintf(persistentVolumeClaimPattern, crName, id)
+func serverDataClaim(crName, claimName string) (bool, error) {
+	pattern := fmt.Sprintf(`^pvc-%s-\d+$`, regexp.QuoteMeta(crName))
+	return regexp.MatchString(pattern, claimName)
 }
 
 func (r *ZooKeeperServiceReconciler) findPersistentVolumeClaim(name string, namespace string, logger logr.Logger) (*corev1.PersistentVolumeClaim, error) {
