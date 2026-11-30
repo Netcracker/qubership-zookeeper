@@ -40,9 +40,11 @@ echo mntr | nc localhost 2181
 ```
 
 ## Grafana
+
 The Prometheus dashboard installed by the chart is `operator/charts/helm/zookeeper-service/monitoring/zookeeper-dashboard.json`.
 
 ### Dashboard exporting
+
 ```bash
 curl -XGET -k -u admin:admin http://localhost:3000/api/dashboards/db/zookeeper-monitoring \
   | jq . > operator/charts/helm/zookeeper-service/monitoring/zookeeper-dashboard.json
@@ -55,6 +57,7 @@ curl -XGET -k -u admin:admin http://localhost:3000/api/dashboards/db/zookeeper-m
    * `zookeeper-monitoring` dashboard name
  
 ### Dashboard importing
+
 Dashboard can be imported using the following command:
 
 ```bash
@@ -65,21 +68,25 @@ curl -XPOST \
   -k \
    http://localhost:3000/api/dashboards/db
 ```
+
   Where:
    
    * `admin:admin` grafana user login and password
    * `http://localhost:3000` grafana url
    
 ## Zabbix
+
 Zabbix template for monitoring zookeeper cluster state consists of items and triggers for monitoring CPU usage, memory usage and state of the cluster.
 
-Triggers use following macroses to control thresholds for CPU and memory usage: {$ZOOKEEPER_CPU_THRESHOLD}, {$ZOOKEEPER_MEMORY_THRESHOLD}. By default they are set to 0.95 so triggers will activate when 95% of available pod resources are used.
-
+Triggers use following macroses to control thresholds for CPU and memory usage: {$ZOOKEEPER_CPU_THRESHOLD}, {$ZOOKEEPER_MEMORY_THRESHOLD}.
+By default they are set to 0.95 so triggers will activate when 95% of available pod resources are used.
 
 ### Importing Template
+
 Template can be imported in Zabbix UI from templates page (Configuration -> Templates) by using Import button.
 
 ### DR Mode
+
 If you have Zookeeper which is deployed in DR mode you need to create two hosts: 
 for left and for right side and to specify the side as value (`left`, `right`) for the macros `{$DR_SIDE}`.
 If you have Zookeeper without DR just leave this macros empty.
