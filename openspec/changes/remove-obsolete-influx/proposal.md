@@ -10,7 +10,7 @@ InfluxDB is no longer a ZooKeeper monitoring backend, but leftovers still descri
 - Stop describing `monitoring.zooKeeperVolumes`, `monitoring.needToCleanInfluxDb`, `monitoring.smDbHost`, and `monitoring.smDbName` as working settings. The operator already ignores them.
 - Keep those four properties in the `netcracker.com/v1` and `netcracker.com/v1alpha1` CRD schemas and in `values.schema.json`, with the same types and the same `v1alpha1` required list. Existing values and custom resources must still validate.
 - Leave Telegraf `data_format = "influx"` in place. That is the line-protocol parser for exec-script output, and the output plugin stays Prometheus.
-- Zabbix removal is out of scope.
+- Remove the Zabbix section from `monitoring/README.md`. The repository does not ship a Zabbix template.
 
 ## Capabilities
 
@@ -25,7 +25,7 @@ InfluxDB is no longer a ZooKeeper monitoring backend, but leftovers still descri
 ## Impact
 
 - `monitoring/grafana/zookeeper-dashboard.json`: InfluxDB dashboard, not referenced by the Helm chart.
-- `monitoring/README.md`: InfluxDB measurement section.
+- `monitoring/README.md`: InfluxDB measurement section and Zabbix template section.
 - `docs/public/installation.md`: `monitoring.zooKeeperVolumes` is documented as a live parameter.
 - `operator/api/v1/zookeeperservice_types.go` and `operator/api/v1alpha1/zookeeperservice_types.go`: fields stay so generated CRDs keep the properties.
 - `operator/charts/helm/zookeeper-service/values.schema.json`: `monitoring` has `additionalProperties: false`, so removing a property fails validation of shared values that still set it.

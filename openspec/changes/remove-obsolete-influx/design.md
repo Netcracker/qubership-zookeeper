@@ -17,7 +17,6 @@ What still looks like an Influx product is documentation and one dashboard. `mon
 
 **Non-Goals:**
 
-- Removing Zabbix documentation or templates.
 - Deleting the four Go fields or regenerating the CRD. Regeneration would drop the properties from the shared schema.
 - Changing `additionalProperties: false` on the monitoring values object.
 - Treating `data_format = "influx"` as the InfluxDB feature.
@@ -35,7 +34,7 @@ Alternative: delete the fields from the API and accept a new storage version. Th
 
 ### Remove the unused dashboard and the Influx docs only
 
-Delete `monitoring/grafana/zookeeper-dashboard.json`. Remove the InfluxDB measurement section from `monitoring/README.md`, and remove or retarget the Grafana import example in that file so it does not tell readers to load the deleted dashboard. Point readers at the Prometheus dashboard the chart already installs.
+Delete `monitoring/grafana/zookeeper-dashboard.json`. Remove the InfluxDB measurement section and the Zabbix section from `monitoring/README.md`, and remove or retarget the Grafana import example in that file so it does not tell readers to load the deleted dashboard. Point readers at the Prometheus dashboard the chart already installs.
 
 In `docs/public/installation.md`, remove `monitoring.zooKeeperVolumes` from the table of working parameters. Add one compatibility note that the four keys are still accepted by the schema and are ignored. Do not document `smDbHost` or `smDbName` as new parameters.
 
@@ -62,4 +61,4 @@ Rollback is restoring the deleted dashboard and the documentation sections. The 
 
 ## Open Questions
 
-None. Zabbix stays for a separate change. No Influx tests were found to delete.
+None. No Influx tests were found to delete.

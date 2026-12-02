@@ -3,7 +3,7 @@
 ## 1. Remove the InfluxDB documents
 
 - [x] 1.1 Delete `monitoring/grafana/zookeeper-dashboard.json`. Verify the file is gone and `operator/charts/helm/zookeeper-service/monitoring/zookeeper-dashboard.json` still contains `"type": "prometheus"`.
-- [x] 1.2 In `monitoring/README.md`, remove the InfluxDB measurement section and stop the Grafana import example from loading that dashboard. Point the example at `operator/charts/helm/zookeeper-service/monitoring/zookeeper-dashboard.json`. Leave the Zabbix section in place. Verify the file has no `InfluxDB` heading and still has the `Zabbix` heading.
+- [x] 1.2 In `monitoring/README.md`, remove the InfluxDB measurement section and the Zabbix section, and stop the Grafana import example from loading that dashboard. Point the example at `operator/charts/helm/zookeeper-service/monitoring/zookeeper-dashboard.json`. Verify the file has no `InfluxDB` heading and no `Zabbix` heading.
 - [x] 1.3 In `docs/public/installation.md`, remove `monitoring.zooKeeperVolumes` from the working-parameter table. Add one note that `monitoring.zooKeeperVolumes`, `monitoring.needToCleanInfluxDb`, `monitoring.smDbHost`, and `monitoring.smDbName` are still accepted and ignored. Verify the parameter table no longer lists `zooKeeperVolumes` and the note names all four keys.
 
 ## 2. Confirm the shared schema and Prometheus path stay

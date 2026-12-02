@@ -49,6 +49,13 @@ The repository MUST NOT ship an InfluxDB Grafana dashboard or document InfluxDB 
 - **WHEN** a reader looks for the InfluxDB dashboard and the InfluxDB measurement section
 - **THEN** those documents are not in the repository
 
+### Requirement: Zabbix is not a monitoring integration
+The repository MUST NOT document a Zabbix template, import steps, or Zabbix macros for ZooKeeper monitoring.
+
+#### Scenario: Monitoring README has no Zabbix section
+- **WHEN** a reader opens the monitoring README
+- **THEN** it does not contain a Zabbix heading or Zabbix import instructions
+
 ### Requirement: Telegraf line protocol parser stays
 Exec-script metrics MUST still be parsed with Telegraf's influx line-protocol data format. That setting is the parser for script output, not an InfluxDB server.
 
