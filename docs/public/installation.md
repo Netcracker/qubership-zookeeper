@@ -53,6 +53,7 @@ The following topics are covered in this chapter:
 * [Upgrade](#upgrade)
   * [Common](#common-1)
   * [Rolling Upgrade](#rolling-upgrade)
+  * [Persistent Volume Extension and Reduction](#persistent-volume-extension-and-reduction)
   * [CRD Upgrade](#crd-upgrade)
   * [HA to DR Scheme](#ha-to-dr-scheme)
 * [Rollback](#rollback)
@@ -697,7 +698,7 @@ The following do not survive redeploys and must not be used to change ZooKeeper 
 | zooKeeper.storage.nodes                                    | list    | no        | `[]`                                                                                | The list of node names that is used to schedule on which nodes the pods run. This parameter is mandatory if ZooKeeper uses storage.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | zooKeeper.storage.labels                                   | list    | no        | `[]`                                                                                | The list of labels that is used to bind suitable persistent volumes with the persistent volume claims. The number of labels must be equal to the value of the `zooKeeper.replicas` parameter, one label per persistent volume in `key=value` format. You must specify this parameter only for the label selector volume binding.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | zooKeeper.storage.className                                | list    | yes       | `[]`                                                                                | The list of storage class names used to dynamically provide volumes. The number of storage classes should be equal to `1` if one storage class is used for all persistent volumes, or the value of the `zooKeeper.replicas` parameter if persistent volumes use different storage classes. If this parameter is empty (set to `""`), the persistent volumes without storage class are bound with the persistent volume claims. You must specify this parameter only for the dynamic volume provisioning and for the label selector volume binding.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| zooKeeper.storage.size                                     | string  | yes       | `2Gi`                                                                               | The size of the persistent volume in Gi. Increasing this value is supported when the StorageClass has `allowVolumeExpansion: true`. Decreasing the size is not supported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| zooKeeper.storage.size                                     | string  | yes       | `2Gi`                                                                               | The size of the persistent volume in Gi. Increasing this value is supported when the StorageClass has `allowVolumeExpansion: true`. For the extension procedure and its limitations, see [Persistent Volume Extension and Reduction](#persistent-volume-extension-and-reduction). Decreasing the size is not supported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | zooKeeper.snapshotStorage.persistentVolumeType             | string  | no        | `""`                                                                                | The type of persistent volume for snapshots. If this parameter is empty, the persistent volume and the persistent volume claim for snapshots are not created or updated. There are three possible values available: <br><br>* `predefined` uses the already prepared shared persistent volume for snapshots. You can specify the name of the prepared persistent volume in the `zooKeeper.snapshotStorage.persistentVolumeName` parameter. You can specify the name of the persistent volume claim that is created at the time of the installation in the `zooKeeper.snapshotStorage.persistentVolumeClaimName` parameter. If the prepared persistent volume is created by dynamic volume provisioning, you can specify the storage class in the `zooKeeper.snapshotStorage.storageClass` parameter.<br>* `predefined_claim` uses the already prepared shared persistent volume claim for snapshots. You can specify the name of the prepared persistent volume claim in the `zooKeeper.snapshotStorage.persistentVolumeClaimName` parameter.<br>* `storage_class` uses dynamically provided shared volumes. You can specify the name of the storage class in the `zooKeeper.snapshotStorage.storageClass` parameter. |
 | zooKeeper.snapshotStorage.persistentVolumeName             | string  | no        | `""`                                                                                | Specifies the snapshots' persistent volume name that is used to bind with the snapshots' persistent volume claim. You must specify this parameter for the `predefined` persistent volume type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | zooKeeper.snapshotStorage.persistentVolumeClaimName        | string  | no        | `pvc-<name>-snapshots`, where `<name>` is the value of the `global.name` parameter. | Specifies the name of the snapshots' persistent volume claim. If the parameter is empty, `pvc-<name>-snapshots`, the default name of the persistent volume claim is used, where `<name>` is the value of the `global.name` parameter.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -1098,6 +1099,90 @@ check `Release Notes` and `Breaking Changes` sections for `0.2.0` and `0.3.0` ve
 
 ZooKeeper supports rolling upgrade feature with near-zero downtime.
 It can be enabled with `zooKeeper.rollingUpdate: true`, by default it is disabled.
+
+## Persistent Volume Extension and Reduction
+
+This section describes how to change the size of the ZooKeeper server data volumes after the deployment.
+It applies to the data Persistent Volume Claims (PVCs) created for the ZooKeeper servers —
+`pvc-<name>-<id>`, one per server, where `<name>` is the value of the `global.name` parameter and `<id>` is the server number.
+Their size is controlled by the `zooKeeper.storage.size` parameter.
+Snapshot and backup volumes are not affected by this procedure: they keep the size they were created with.
+
+### Persistent Volume Extension
+
+You can increase the size of the server data PVCs when the underlying StorageClass supports volume expansion.
+
+Before you start:
+
+1. Ensure that the StorageClass has `allowVolumeExpansion: true`. Check it with the following command:
+
+    ```sh
+    kubectl get storageclass <storage-class-name> -o jsonpath='{.allowVolumeExpansion}'
+    ```
+
+    If the StorageClass does not support expansion, see [Extension Fails Without `allowVolumeExpansion`](#extension-fails-without-allowvolumeexpansion) below.
+2. Update the `zooKeeper.storage.size` parameter in the Helm values to the desired larger value.
+3. Upgrade the release. The operator raises the storage request of each bound data PVC in turn.
+
+The operator expands one server at a time:
+
+- It stops the server (sets the server Deployment to zero replicas) and waits until its pod is gone, so that the storage driver can grow the volume.
+- It starts the server again and waits until the PVC capacity reaches the requested size.
+- It expands the next server only after the previous server is running again.
+
+**Downtime**: while its volume is being expanded, a server is unavailable — its pod is stopped and restarted.
+Only one server is down at a time, so a three-server ensemble keeps quorum; clients connected to the restarted server
+reconnect to the other servers. If the storage driver needs more than 30 seconds to finish growing the volume, the
+operator repeats the stop-start cycle for that server. If the capacity does not reach the requested size within
+10 minutes, the expansion of that server fails with an error. The PVC itself is not recreated and keeps its name.
+
+### Extension Fails Without `allowVolumeExpansion`
+
+If the StorageClass does not have `allowVolumeExpansion: true`, the Kubernetes API rejects the size update of an
+existing PVC. In this case:
+
+- The operator does not stop any server and does not restart any pod.
+- The volume keeps its current size.
+- The reconcile of the `ZooKeeperService` custom resource fails with the update error returned by the API, the
+  resource status reports the failure, and the reconcile repeats with the same result until the mismatch is resolved.
+
+To resolve it, either:
+
+- Enable expansion on the StorageClass (`allowVolumeExpansion: true`) if the storage driver supports it, or
+- Revert `zooKeeper.storage.size` to the current volume size, as described in [How to Fix if You Tried to Do Storage Reduction](#how-to-fix-if-you-tried-to-do-storage-reduction) below.
+
+### Persistent Volume Reduction Is Not Supported
+
+Reducing the size of an existing PVC (or the underlying Persistent Volume) is **not supported** by Kubernetes and by
+most storage providers. Once a volume is created or expanded, you cannot shrink it.
+
+The operator enforces this: when `zooKeeper.storage.size` is smaller than the current storage request of a server
+data PVC, the reconcile fails with the following error and leaves the PVC unchanged:
+
+```text
+PVC shrinking is forbidden, current PVC size is <current size>, desired is <requested size>
+```
+
+#### How to Fix if You Tried to Do Storage Reduction
+
+If you have already set `zooKeeper.storage.size` (or edited the PVC spec) to a smaller size in an attempt to reduce
+storage:
+
+1. **Revert the size change**: set `zooKeeper.storage.size` back to the previous (larger) value in your Helm values
+   and upgrade the release again, so the requested size matches the actual volume size.
+2. **Verify the PVCs**: check that the `spec.resources.requests.storage` of each `pvc-<name>-<id>` claim matches the
+   capacity of the underlying volume:
+
+    ```sh
+    kubectl get pvc -n <namespace>
+    ```
+
+3. **If the PVC spec was edited manually** and the request no longer matches the volume capacity, restore the larger
+   request with `kubectl edit pvc <claim name>` so that it matches the volume capacity.
+   Do not reduce the actual volume capacity on the storage backend.
+
+If the cluster really needs less storage, the data volumes have to be recreated: deploy ZooKeeper with the smaller
+size on new volumes and restore the data from the backups created by the ZooKeeper Backup Daemon.
 
 ## CRD Upgrade
 
