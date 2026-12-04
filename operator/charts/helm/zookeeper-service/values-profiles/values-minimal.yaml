@@ -1,0 +1,11 @@
+global:
+  secrets:
+    zooKeeper:
+      adminUsername: admin
+      adminPassword: admin
+      clientUsername: client
+      clientPassword: client
+monitoring:
+  install: false
+groupMigration:
+  enabled: false

@@ -107,6 +107,11 @@ make generate        # Regenerate DeepCopy code from operator/api/
 make manifests       # Regenerate CRDs in config/crd/bases
 ```
 
+## Helm Chart Checks
+
+When changing the Helm chart or its values profiles, or reproducing a failed
+Helm lint or Helm template check — apply the `validate-helm-chart` skill.
+
 ## Integration Tests
 
 Robot Framework suites live at `integration-tests/robot/tests/`. The `demo/`
