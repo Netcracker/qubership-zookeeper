@@ -68,11 +68,15 @@ The operator MUST NOT expand the next server until the server being expanded is 
 - **AND** starts the next server only after the previous server pod is running
 
 ### Requirement: Unfinished expansion fails the reconcile
-The operator MUST fail the reconcile when a bound data volume does not reach the desired capacity within the resize limit.
+The operator MUST fail the reconcile when a bound data volume does not reach the desired capacity within the resize limit and MUST report `timeout waiting for server <N> PVC resize` for that server, whichever step of the loop consumed the limit.
 
 #### Scenario: Expansion does not finish
 - **WHEN** a bound data volume stays below the desired capacity until the resize limit
-- **THEN** the reconcile returns an error
+- **THEN** the reconcile returns the error `timeout waiting for server <N> PVC resize`
+
+#### Scenario: Resize limit expires while the server pod is still stopping
+- **WHEN** the resize limit expires while the loop is waiting for the server pod to stop
+- **THEN** the reconcile returns the error `timeout waiting for server <N> PVC resize`
 
 ### Requirement: Claim update failure stops the reconcile
 When the API rejects an update of an existing claim, the operator MUST return that error and MUST NOT stop the server for a resize that was not stored.

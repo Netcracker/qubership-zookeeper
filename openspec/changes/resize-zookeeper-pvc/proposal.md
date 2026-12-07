@@ -1,6 +1,6 @@
 # Proposal
 
-**Story**: CPCAP-17682
+**Story**: CPCAP-17058
 
 ## Why
 

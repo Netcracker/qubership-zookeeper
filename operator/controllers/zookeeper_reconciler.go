@@ -331,7 +331,10 @@ func (r ReconcileZooKeeper) rolloutServer(serverID int, deployment *appsv1.Deplo
 			return listErr == nil && len(pods.Items) == 0, listErr
 		})
 		if err != nil {
-			return fmt.Errorf("timeout waiting for server %d pod to stop: %w", serverID, err)
+			if ctx.Err() != nil {
+				return fmt.Errorf("timeout waiting for server %d PVC resize", serverID)
+			}
+			return fmt.Errorf("timeout waiting for server %d PVC resize: pod did not stop: %w", serverID, err)
 		}
 		select {
 		case <-time.After(10 * time.Second * time.Duration(1<<(attempt-1))):
