@@ -40,7 +40,7 @@ A claim that is missing or not `Bound` stays at one replica. Capacity is often e
 
 ### Wait until the pod object is gone
 
-After `replicas: 0`, the loop waits until no pod with that server's selector remains, then waits a growing delay (10s, 20s, 40s, …) and scales to one. It allows 30 seconds for capacity to reach the desired size. If it does not, the server is scaled to zero and the attempt repeats. The whole loop stops after 10 minutes with an error.
+After `replicas: 0`, the loop waits until no pod with that server's selector remains, then waits a growing delay (10s, 20s, 40s, …) and scales to one. It allows 30 seconds for capacity to reach the desired size. If it does not, the server is scaled to zero and the attempt repeats. The whole loop stops after 10 minutes with `timeout waiting for server <N> PVC resize`, both when the limit is consumed while waiting for the pod to stop and while waiting for the capacity to grow.
 
 `Terminating` is set as soon as deletion starts. The volume stays mounted until the container exits and kubelet unmounts it; the pod object is removed after that unmount. Waiting for an empty pod list is the signal that the volume is free. Waiting only for `Terminating` would start the next pod while the claim is still mounted.
 
