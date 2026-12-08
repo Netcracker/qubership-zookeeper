@@ -54,6 +54,10 @@ The following topics are covered in this chapter:
   * [Common](#common-1)
   * [Rolling Upgrade](#rolling-upgrade)
   * [Persistent Volume Extension and Reduction](#persistent-volume-extension-and-reduction)
+    * [Persistent Volume Extension](#persistent-volume-extension)
+    * [Extension Fails Without `allowVolumeExpansion`](#extension-fails-without-allowvolumeexpansion)
+    * [Persistent Volume Reduction Is Not Supported](#persistent-volume-reduction-is-not-supported)
+      * [How to Fix if You Tried to Do Storage Reduction](#how-to-fix-if-you-tried-to-do-storage-reduction)
   * [CRD Upgrade](#crd-upgrade)
   * [HA to DR Scheme](#ha-to-dr-scheme)
 * [Rollback](#rollback)
@@ -545,7 +549,7 @@ or through plain `helm upgrade`.
 
 ZooKeeper server properties — the tick time, synchronization limits, connection settings, and similar — are set
 through the `zooKeeper.environmentVariables` value as `CONF_ZOOKEEPER_<PROPERTY_NAME>=<value>` entries, where
-`<PROPERTY_NAME>` is the property name from the [Apache ZooKeeper configuration reference](https://zookeeper.apache.org/doc/current/zookeeperAdmin.html#sc_configuration)
+`<PROPERTY_NAME>` is the property name from the [Apache ZooKeeper configuration reference](https://zookeeper.apache.org/doc/r3.8.8/zookeeperAdmin.html#sc_configuration)
 with dots replaced by underscores and the case preserved. For example, `tickTime` becomes `CONF_ZOOKEEPER_tickTime`.
 
 Example — shorten the tick time and raise the initial synchronization limit:

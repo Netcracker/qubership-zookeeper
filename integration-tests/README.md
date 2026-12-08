@@ -1,4 +1,4 @@
-This section describes using integration tests based on [Robot Framework](http://robotframework.org).
+This section describes using integration tests based on [Robot Framework](https://robotframework.org).
 
 # Run Tests Locally
 
