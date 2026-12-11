@@ -4,8 +4,9 @@ kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "zookeeper.defaultLabels" . | nindent 4 }}
-    app.kubernetes.io/component: monitoring
+    {{- $defaultLabels := include "zookeeper.defaultLabels" . | fromYaml }}
+    {{- $_ := set $defaultLabels "app.kubernetes.io/component" "monitoring" }}
+    {{- toYaml $defaultLabels | nindent 4 }}
     prometheus: Zookeeper-rules
     role: alert-rules
   name: prometheus-zookeeper-service-rules

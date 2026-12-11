@@ -1,0 +1,61 @@
+global:
+  name: zookeeper
+  enablePersistentVolumeCreation: false
+  skipNamespaceValidation: true
+  secrets:
+    zooKeeper:
+      adminUsername: zadmin
+      adminPassword: zadmin
+      clientUsername: zclient
+      clientPassword: zclient
+    backupDaemon:
+      username: admin
+      password: admin
+operator:
+  securityContext:
+    fsGroup: 1000
+    runAsUser: 1000
+zooKeeper:
+  replicas: 3
+  quorumAuthEnabled: true
+  heapSize: 256
+  jolokiaPort: 9087
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      cpu: 300m
+      memory: 512Mi
+  storage:
+    className:
+      - default
+    size: 1Gi
+  securityContext:
+    fsGroup: 1000
+    runAsUser: 1000
+monitoring:
+  install: true
+  monitoringType: prometheus
+  installGrafanaDashboard: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+  securityContext:
+    runAsUser: 1000
+    fsGroup: 1000
+backupDaemon:
+  install: true
+  backupStorage:
+    persistentVolumeType: standalone
+    storageClass: default
+    volumeSize: 1Gi
+  securityContext:
+    runAsUser: 1000
+    fsGroup: 1000
+DEPLOY_W_HELM: true
+ESCAPE_SEQUENCE: true
