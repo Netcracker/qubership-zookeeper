@@ -3,8 +3,9 @@ apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "zookeeper.defaultLabels" . | nindent 4 }}
-    app.kubernetes.io/component: monitoring
+    {{- $defaultLabels := include "zookeeper.defaultLabels" . | fromYaml }}
+    {{- $_ := set $defaultLabels "app.kubernetes.io/component" "monitoring" }}
+    {{- toYaml $defaultLabels | nindent 4 }}
     prometheus: zookeeper-tls-static-metrics-rules
     role: record-rules
   name: {{ template "zookeeper.name" . }}-tls-static-metrics-rules
