@@ -15,9 +15,7 @@ spec:
       {{- toYaml . | nindent 6 -}}
   {{- end }}
     defaultLabels:
-      {{- $defaultLabels := include "zookeeper.defaultLabels" . | fromYaml }}
-      {{- $_ := set $defaultLabels "app.kubernetes.io/managed-by" "operator" }}
-      {{- toYaml $defaultLabels | nindent 6 }}
+      {{- mergeOverwrite (include "zookeeper.defaultLabels" . | fromYaml) (dict "app.kubernetes.io/managed-by" "operator") | toYaml | nindent 6 }}
       app.kubernetes.io/managed-by-operator: {{ template "zookeeper.name" . }}-operator
       app.kubernetes.io/technology: java-others
     zooKeeperSsl:
