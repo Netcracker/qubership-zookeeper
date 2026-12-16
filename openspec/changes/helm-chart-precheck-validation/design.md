@@ -12,11 +12,14 @@ Image builds were split between `dev_build.yml` (selective builds for pushes and
 
 ## Decisions
 
-### Run the pre-check inside the shared build workflow
+### Run the pre-check inside the shared prechecks workflow
 
-The reusable `docker-buildx.yml` already runs the `helm-precheck` action on every chart. Calling it from
-`build.yml` avoids a separate `helm-precheck.yaml` and keeps one definition of the check across repositories.
-The alternative, a standalone workflow, would duplicate toolkit logic.
+At the pinned toolkit commit, the Helm pre-check (`helm lint`, `helm template`, `kubeconform`) is a job inside
+the reusable `prechecks.yml`, not inside `docker-buildx.yml`. Calling `prechecks` from `build.yml` avoids a
+separate `helm-precheck.yaml` and keeps one definition of the check across repositories.
+`helm-template-extra-args: "--api-versions policy/v1/PodDisruptionBudget"` is passed to `prechecks`, because
+that is the workflow that accepts it. With it, the chart renders the PodDisruptionBudget as `policy/v1`, so
+`kubeconform` can validate it. The alternative, a standalone workflow, would duplicate toolkit logic.
 
 ### Three values profiles
 
@@ -28,9 +31,8 @@ minimal set of resource kinds is a strict subset of the max set.
 ### Build labels as one map instead of concatenating text
 
 Old behaviour: `{{ include "zookeeper.defaultLabels" . | nindent N }}` followed by a literal
-`app.kubernetes.io/managed-by: operator` or `app.kubernetes.io/component: monitoring` line. `defaultLabels`
-already renders `app.kubernetes.io/managed-by` for CR resources, so the literal line duplicated it; the
-monitoring templates did not already set `component`, but the pattern is the same risk.
+`app.kubernetes.io/managed-by: operator` or `app.kubernetes.io/component: monitoring` line. `defaultLabels` already renders both `app.kubernetes.io/managed-by` and
+`app.kubernetes.io/component`, so each literal line duplicated a key.
 
 New behaviour: `defaultLabels` is parsed with `fromYaml` into a map, the extra key is set on that map with
 `set`, and the result is rendered once with `toYaml`. Precedence is unchanged, so resolved values are the same.
@@ -40,22 +42,32 @@ Only the duplicate keys disappear.
 
 The caller pins `docker-buildx.yml` to a full SHA, so that a change in the toolkit cannot alter this
 repository's build unnoticed. The caller grants only `contents: read` and `packages: write`.
+`multiplatform_build` also carries `needs: prechecks`. Both shared workflows are pinned to the same toolkit
+commit, so that this repository calls one known-good revision.
+
+The build's `concurrency` group and `cancel-in-progress` cover pull requests and pushes to any branch other than
+`main`, excluding a branch-deletion event: a new run cancels the previous run for the same ref. A push to `main`,
+a release, and a `workflow_dispatch` run keep a unique-per-run group and are never cancelled, because those
+builds must run to completion and publish.
 
 ### Local execution with `act`
 
 `.actrc` selects `build.yml`, the `multiplatform_build` job, `linux/amd64` and a runner image. The shared
 workflow detects `env.ACT`, builds changed components for AMD64, loads images locally and skips registry login
-and push.
+and push. Because `multiplatform_build` needs `prechecks`, `act` runs the `prechecks` jobs first.
 
 ## Risks and trade-offs
 
-- The pre-check now runs on every build, including builds that do not touch the chart, so a chart defect can
-  fail an unrelated change.
+- The pre-check runs on branch pushes, pull requests and manual dispatches, including those that do not touch
+  the chart, so a chart defect can fail an unrelated change. Releases, tag pushes and ref deletions skip it.
+- `agent-packages/**` is in `paths-ignore`, so a change to skill files alone does not start the workflow and is
+  not validated by it.
 - Image selection moves from repository scripts to the toolkit. Component `changeset` entries in
   `.qubership/docker-build-config.cfg` must list every path that influences an image, otherwise it is not
   rebuilt.
 - The `kubeconform` schemas are those bundled in the pre-check image. Custom resources without a schema are
   skipped, so they are not validated.
+
 
 ## Migration
 
