@@ -1,4 +1,4 @@
-FROM ghcr.io/netcracker/qubership-backup-daemon-go:0.1.26
+FROM ghcr.io/netcracker/qubership-backup-daemon-go:0.1.31@sha256:42898c4261007eb242d150bcf7cf4f7507e83c6cbd02dbe885ba84fd99143328
 
 ENV ZOOKEEPER_HOME=/opt/zookeeper \
     ZOOKEEPER_BACKUP=/opt/zookeeper/backup-storage
