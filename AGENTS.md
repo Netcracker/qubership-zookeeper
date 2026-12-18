@@ -135,3 +135,21 @@ docker-compose down
 
 See [demo/README.md](demo/README.md) for the local environment
 (services, environment variables, the web terminal).
+
+## Helm chart checks
+
+After changing a Helm chart or its values profiles, run these from the
+repository root.
+
+```bash
+helm lint operator/charts/helm/zookeeper-service
+
+for chart in operator/charts/helm/zookeeper-service; do
+  for profile in "$chart"/value-profiles/*.yaml; do
+    helm template test "$chart" -f "$profile" > /dev/null &&
+      echo "PASS $profile" || echo "FAIL $profile"
+  done
+done
+```
+
+The lint command must succeed and every profile must print `PASS`.

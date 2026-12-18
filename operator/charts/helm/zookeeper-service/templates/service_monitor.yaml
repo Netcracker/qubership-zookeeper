@@ -4,9 +4,8 @@ kind: ServiceMonitor
 metadata:
   name: {{ template "zookeeper.name" . }}-service-monitor
   labels:
-    {{- include "zookeeper.defaultLabels" . | nindent 4 }}
+    {{- mergeOverwrite (include "zookeeper.defaultLabels" . | fromYaml) (dict "app.kubernetes.io/component" "monitoring") | toYaml | nindent 4 }}
     app.kubernetes.io/name: {{ template "zookeeper.name" . }}-service-monitor
-    app.kubernetes.io/component: monitoring
 spec:
   endpoints:
     - interval: 60s
