@@ -1,3 +1,4 @@
+{{- include "zookeeper.validateResizedPvcs" . }}
 apiVersion: netcracker.com/v1
 kind: ZooKeeperService
 metadata:

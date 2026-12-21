@@ -582,3 +582,44 @@ app.kubernetes.io/part-of: '{{ .Values.PART_OF }}'
   {{- end -}}
   {{- printf "%t" $required -}}
 {{- end }}
+
+{{/*
+Checks one PVC against the size in the values. Takes a dict with:
+  name      - the PVC name
+  namespace - the PVC namespace
+  size      - the desired size from the values
+  key       - the values key that holds the size
+*/}}
+{{- define "zookeeper.validateResizedPvc" -}}
+  {{- $pvc := lookup "v1" "PersistentVolumeClaim" .namespace .name -}}
+  {{- if and $pvc (hasKey ($pvc.metadata.annotations | default dict) "pvc-changed-by-job-from") -}}
+    {{- $actual := index $pvc.spec.resources.requests "storage" | toString -}}
+    {{- $size := .size | toString -}}
+    {{- if ne $actual $size -}}
+      {{- printf "PVC %s was resized to %s by the volume resizer, but %s is %s. Set %s to %s and retry." .name $actual .key $size .key $actual -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{/*
+Fails the release when a PVC resized by the external volume resizer does not match the values.
+*/}}
+{{- define "zookeeper.validateResizedPvcs" -}}
+  {{- $name := include "zookeeper.name" . -}}
+  {{- $errors := list -}}
+  {{- range $i := until (int (include "zookeeper.replicas" .)) -}}
+    {{- $errors = append $errors (include "zookeeper.validateResizedPvc" (dict "name" (printf "pvc-%s-%d" $name (add1 $i)) "namespace" $.Release.Namespace "size" (default "2Gi" $.Values.zooKeeper.storage.size) "key" "zooKeeper.storage.size")) -}}
+  {{- end -}}
+  {{- $snapshots := .Values.zooKeeper.snapshotStorage | default dict -}}
+  {{- if and $snapshots.persistentVolumeType (not (has $snapshots.persistentVolumeType (list "predefined_claim" "standalone"))) -}}
+    {{- $errors = append $errors (include "zookeeper.validateResizedPvc" (dict "name" (default (printf "pvc-%s-snapshots" $name) $snapshots.persistentVolumeClaimName) "namespace" .Release.Namespace "size" (default "1Gi" $snapshots.volumeSize) "key" "zooKeeper.snapshotStorage.volumeSize")) -}}
+  {{- end -}}
+  {{- $backup := .Values.backupDaemon.backupStorage | default dict -}}
+  {{- if and .Values.backupDaemon.install $backup.persistentVolumeType (ne $backup.persistentVolumeType "predefined_claim") -}}
+    {{- $errors = append $errors (include "zookeeper.validateResizedPvc" (dict "name" (default (printf "pvc-%s-snapshots" $name) $backup.persistentVolumeClaimName) "namespace" .Release.Namespace "size" (default "1Gi" $backup.volumeSize) "key" "backupDaemon.backupStorage.volumeSize")) -}}
+  {{- end -}}
+  {{- $errors = compact $errors -}}
+  {{- if $errors -}}
+    {{- fail (printf "\n%s" (join "\n" $errors)) -}}
+  {{- end -}}
+{{- end -}}

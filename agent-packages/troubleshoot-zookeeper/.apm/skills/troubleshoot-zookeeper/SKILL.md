@@ -1,6 +1,6 @@
 ---
 name: troubleshoot-zookeeper
-description: Diagnose and resolve ZooKeeper failures in ensembles managed by the `zookeeper-service` operator. Use when ZooKeeperService is degraded or down, a node hits a CPU or memory limit, the data volume is full or a snapshot will not load, the last backup failed, clients report ConnectionLoss, a pod is refused with runAsNonRoot, or the backup daemon fails with PermissionError.
+description: Diagnose and resolve ZooKeeper failures in ensembles managed by the `zookeeper-service` operator. Use when ZooKeeperService is degraded or down, a node hits a CPU or memory limit, the data volume is full or a snapshot will not load, the last backup failed, clients report ConnectionLoss, a pod is refused with runAsNonRoot, the backup daemon fails with PermissionError, or Helm refuses to deploy because a volume was resized by an external job.
 ---
 
 # Troubleshoot ZooKeeper
@@ -9,7 +9,7 @@ Use this skill when investigating issues related to:
 
 - **zookeeper-service operator** (reconciliation of the `ZooKeeperService` custom resource)
 - **Ensemble health** (one node down, every node down, leader election, loss of majority)
-- **Storage** (data directory `/var/opt/zookeeper/data`, autopurge, a snapshot that will not load, PVC versus emptyDir)
+- **Storage** (data directory `/var/opt/zookeeper/data`, autopurge, a snapshot that will not load, PVC versus emptyDir, a volume resized by an external job)
 - **Resources** (heap, equal memory request and limit, CPU)
 - **Clients** (`ConnectionLoss` while pods look healthy)
 - **Pod startup** (`runAsNonRoot` on monitoring or the backup daemon)
@@ -42,23 +42,23 @@ The ZooKeeper solution consists of two parts:
 
 Optional overlays in `resource-profiles/` (`small`, `medium`, `large`) replace heap, CPU, and memory together. Read the live `ZooKeeperService` spec before recommending a number. Chart defaults below apply when no profile is installed.
 
-| Helm value | Purpose |
-| --- | --- |
-| `zooKeeper.replicas` | Ensemble size. Default 3. `INFRA_ZOOKEEPER_REPLICAS` replaces it when `global.cloudIntegrationEnabled` is true |
-| `zooKeeper.heapSize` | Heap in MiB for every member. Default 256. The operator writes `HEAP_OPTS=-Xms<n>m -Xmx<n>m` |
-| `zooKeeper.resources` | CPU request 50m and limit 300m. Memory request and limit default to 512Mi and stay equal |
-| `zooKeeper.storage.size` | Data-volume request. Default 2Gi. Increasing this value resizes an existing PVC when the StorageClass has `allowVolumeExpansion: true`. Decreasing the size is not supported |
-| `zooKeeper.storage.className`, `.volumes`, `.labels` | Choose a PVC `pvc-<name>-<id>`. With none of these set, the data volume is emptyDir and `storage.size` is unused |
-| `zooKeeper.environmentVariables` | Extra `NAME=VALUE` strings. `CONF_ZOOKEEPER_*` is written into `zoo.cfg`. `SERVER_JVMFLAGS` is appended after the heap |
-| `zooKeeper.snapshotStorage` | Optional snapshot volume on ZooKeeper pods at `/opt/zookeeper/backup-storage`. Default is emptyDir |
-| `zooKeeper.rollingUpdate` | When true, the operator waits for each server before updating the next. Default false |
-| `monitoring.install`, `monitoring.securityContext.runAsUser` | Monitoring deployment. Use `runAsUser: 1000` when the cluster forces non-root |
-| `backupDaemon.install` | Backup-daemon deployment. Default false |
-| `backupDaemon.backupStorage.volumeSize` | Backup volume. Default 1Gi |
-| `backupDaemon.s3.*` | S3 backup storage. Default `enabled: false` |
-| `backupDaemon.backupSchedule`, `backupDaemon.evictionPolicy` | Default `0 0 * * *` and `0/1d,7d/delete` |
-| `backupDaemon.securityContext` | `runAsUser: 1000` and `fsGroup: 1000` for the documented startup failures. With cloud integration, `INFRA_ZOOKEEPER_FS_GROUP` sets `fsGroup` on the backup daemon and on ZooKeeper pods |
-| `global.tls.enabled`, `zooKeeper.tls.enabled` | ZooKeeper TLS is on only when both are true. `global.tls.enabled` defaults to false |
+| Helm value                                                   | Purpose                                                                                                                                                                                                                                                      |
+|--------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `zooKeeper.replicas`                                         | Ensemble size. Default 3. `INFRA_ZOOKEEPER_REPLICAS` replaces it when `global.cloudIntegrationEnabled` is true                                                                                                                                               |
+| `zooKeeper.heapSize`                                         | Heap in MiB for every member. Default 256. The operator writes `HEAP_OPTS=-Xms<n>m -Xmx<n>m`                                                                                                                                                                 |
+| `zooKeeper.resources`                                        | CPU request 50m and limit 300m. Memory request and limit default to 512Mi and stay equal                                                                                                                                                                     |
+| `zooKeeper.storage.size`                                     | Data-volume request. Default 2Gi. Increasing this value resizes an existing PVC when the StorageClass has `allowVolumeExpansion: true`. Decreasing the size is not supported. A claim annotated with `pvc-changed-by-job-from` must match this value exactly |
+| `zooKeeper.storage.className`, `.volumes`, `.labels`         | Choose a PVC `pvc-<name>-<id>`. With none of these set, the data volume is emptyDir and `storage.size` is unused                                                                                                                                             |
+| `zooKeeper.environmentVariables`                             | Extra `NAME=VALUE` strings. `CONF_ZOOKEEPER_*` is written into `zoo.cfg`. `SERVER_JVMFLAGS` is appended after the heap                                                                                                                                       |
+| `zooKeeper.snapshotStorage`                                  | Optional snapshot volume on ZooKeeper pods at `/opt/zookeeper/backup-storage`. Default is emptyDir                                                                                                                                                           |
+| `zooKeeper.rollingUpdate`                                    | When true, the operator waits for each server before updating the next. Default false                                                                                                                                                                        |
+| `monitoring.install`, `monitoring.securityContext.runAsUser` | Monitoring deployment. Use `runAsUser: 1000` when the cluster forces non-root                                                                                                                                                                                |
+| `backupDaemon.install`                                       | Backup-daemon deployment. Default false                                                                                                                                                                                                                      |
+| `backupDaemon.backupStorage.volumeSize`                      | Backup volume. Default 1Gi                                                                                                                                                                                                                                   |
+| `backupDaemon.s3.*`                                          | S3 backup storage. Default `enabled: false`                                                                                                                                                                                                                  |
+| `backupDaemon.backupSchedule`, `backupDaemon.evictionPolicy` | Default `0 0 * * *` and `0/1d,7d/delete`                                                                                                                                                                                                                     |
+| `backupDaemon.securityContext`                               | `runAsUser: 1000` and `fsGroup: 1000` for the documented startup failures. With cloud integration, `INFRA_ZOOKEEPER_FS_GROUP` sets `fsGroup` on the backup daemon and on ZooKeeper pods                                                                      |
+| `global.tls.enabled`, `zooKeeper.tls.enabled`                | ZooKeeper TLS is on only when both are true. `global.tls.enabled` defaults to false                                                                                                                                                                          |
 
 #### `zoo.cfg`
 
@@ -127,6 +127,12 @@ Symptom: `No space left on device` under `/opt/zookeeper/backup-storage/` on the
 
 That volume is `backupDaemon.backupStorage` (default 1Gi) or `backupDaemon.s3` when `backupDaemon.s3.enabled` is true. It is independent of `zooKeeper.storage`. The backup daemon exists only when `backupDaemon.install` is true. The documented health check, from a shell in the backup-daemon pod, is `curl -XGET http://localhost:8080/health`. When backup-daemon TLS is enabled the container listens on 8443 instead. ZooKeeper's own port 8080 is the JMX exporter and does not serve this health check.
 
+### Volume resized by an external job
+
+Symptom: `helm install`/`upgrade` fails with `PVC <claim> was resized to <size> by the volume resizer, but <values key> is <size>. Set <values key> to <size> and retry.`
+
+An external resizer job changed the claim and set the `pvc-changed-by-job-from` annotation. Helm compares the claim's `spec.resources.requests.storage` with the Helm values as strings. Each error line names the claim, its current size, the values key to change, and the value to set. Sizes are compared as strings exactly as written, so `2048Mi` does not match a stored `2Gi`. Set each named key to the value the message gives for it and run `helm upgrade` against the cluster again; if several claims are reported, set every listed key before retrying. The operator only removes the annotation and does not compare sizes. Do not remove the annotation by hand: the operator would grow a shrunk volume back. Follow the Helm Fails for a Volume Resized by an External Job section; the check and the volumes it covers are described in the Persistent Volume Resizing by an External Job section of `docs/public/installation.md`.
+
 ## Using the Troubleshooting Guide and Scenarios
 
 Never read `references/troubleshooting.md` in full; load only the section that matches the symptom.
@@ -160,8 +166,9 @@ Match one row, then read that section. No resolution steps live in this table.
 | Clients lose the session while pods look healthy | `ConnectionLoss`, `All connection tries failed` | `## Clients Cannot Connect To ZooKeeper with Connection Loss Error` |
 | Monitoring or backup daemon refused at start | `container has runAsNonRoot and image will run as root` | `## Container Failed with Error: container has runAsNonRoot and image will run as root` |
 | Backup daemon cannot create storage | `PermissionError` on `/opt/zookeeper/backup-storage/granular` | `## ZooKeeper Backup Daemon Failed with PermissionError` |
+| Helm refuses to deploy after an external volume resizer job | `PVC ... was resized to ... by the volume resizer` | `## Helm Fails for a Volume Resized by an External Job` |
 
-When several rows match, read the more specific section first: start failure (`runAsNonRoot`, `PermissionError`), then disk or memory, then backup storage, then `ConnectionLoss`, then degraded or down.
+When several rows match, read the more specific section first: Helm deploy failure (`was resized to ... by the volume resizer`), then start failure (`runAsNonRoot`, `PermissionError`), then disk or memory, then backup storage, then `ConnectionLoss`, then degraded or down.
 
 If no row matches (for example, `Pending` or `Evicted`), say the reference does not cover it and ask for `kubectl describe pod` events. Do not infer a capacity problem without evidence.
 
