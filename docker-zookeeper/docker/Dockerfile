@@ -1,4 +1,9 @@
+# Package mirror overrides for internal builds. `docker build .` without arguments is unchanged.
+#   docker build --build-arg GOPROXY=https://mirror.example.com/api/go/group \
+#                --build-arg APK_REPO=https://mirror.example.com/alpine \
+#                --build-arg MAVEN_REPO_URL=https://mirror.example.com/maven2 .
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine3.24 as builder
+ARG GOPROXY=https://proxy.golang.org,direct
 ARG BUILDPLATFORM
 ARG TARGETOS
 ARG TARGETARCH
@@ -20,6 +25,8 @@ COPY main.go main.go
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} GO111MODULE=on go build -a -o zookeeper-assistant main.go
 
 FROM eclipse-temurin:21-jdk-alpine-3.24
+ARG APK_REPO=""
+ARG MAVEN_REPO_URL=https://repo1.maven.org/maven2
 
 ENV ZOOKEEPER_HOME=/opt/zookeeper \
     ZOOKEEPER_OPT=/var/opt/zookeeper \
@@ -34,6 +41,13 @@ ENV ZOOKEEPER_HOME=/opt/zookeeper \
 
 WORKDIR /
 COPY --from=builder --chown=${USER_UID} /workspace/zookeeper-assistant .
+
+RUN set -eu; \
+    if [ -n "$APK_REPO" ]; then \
+      alpine_release="$(cat /etc/alpine-release)"; \
+      apk_mirror="${APK_REPO%/}/v${alpine_release%.*}"; \
+      printf '%s\n' "$apk_mirror/main" "$apk_mirror/community" > /etc/apk/repositories; \
+    fi
 
 # Install misc tools
 RUN set -x \
@@ -91,7 +105,7 @@ RUN set -x \
         --no-check-certificate \
         -nv \
         -O ${ZOOKEEPER_HOME}/lib/jolokia-jvm-${JOLOKIA_VERSION}.jar \
-        "https://repo1.maven.org/maven2/org/jolokia/jolokia-jvm/${JOLOKIA_VERSION}/jolokia-jvm-${JOLOKIA_VERSION}.jar"
+        "${MAVEN_REPO_URL}/org/jolokia/jolokia-jvm/${JOLOKIA_VERSION}/jolokia-jvm-${JOLOKIA_VERSION}.jar"
 
 ARG PROMETHEUS_JMX_EXPORTER_VERSION="1.1.0"
 # Download jmx_prometheus_javaagent
