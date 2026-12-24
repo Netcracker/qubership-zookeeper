@@ -1,10 +1,20 @@
+# Package mirror overrides for internal builds. `docker build .` without arguments is unchanged.
+#   docker build --build-arg APK_REPO=https://mirror.example.com/alpine \
+#                --build-arg PIP_INDEX_URL=https://mirror.example.com/api/pypi/group/simple .
 FROM ghcr.io/netcracker/qubership-backup-daemon-go:0.1.26
+
+ARG APK_REPO=""
+ARG PIP_INDEX_URL=https://pypi.org/simple
 
 ENV ZOOKEEPER_HOME=/opt/zookeeper \
     ZOOKEEPER_BACKUP=/opt/zookeeper/backup-storage
 
-RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.24/main" > /etc/apk/repositories && \
-    echo "https://dl-cdn.alpinelinux.org/alpine/v3.24/community" >> /etc/apk/repositories
+RUN set -eu; \
+    if [ -n "$APK_REPO" ]; then \
+      alpine_release="$(cat /etc/alpine-release)"; \
+      apk_mirror="${APK_REPO%/}/v${alpine_release%.*}"; \
+      printf '%s\n' "$apk_mirror/main" "$apk_mirror/community" > /etc/apk/repositories; \
+    fi
 
 COPY backup-daemon.conf /etc/backup-daemon.conf
 COPY docker/requirements.txt ${ZOOKEEPER_HOME}/requirements.txt
