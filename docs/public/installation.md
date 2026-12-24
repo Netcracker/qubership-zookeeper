@@ -202,7 +202,7 @@ To avoid using `cluster-wide` rights during the deployment, the following condit
       - apiGroups:
           - netcracker.com
         resources:
-          - "*"
+          - zookeeperservices
         verbs:
           - create
           - get
@@ -211,6 +211,20 @@ To avoid using `cluster-wide` rights during the deployment, the following condit
           - update
           - watch
           - delete
+      - apiGroups:
+          - netcracker.com
+        resources:
+          - zookeeperservices/status
+        verbs:
+          - get
+          - patch
+          - update
+      - apiGroups:
+          - netcracker.com
+        resources:
+          - zookeeperservices/finalizers
+        verbs:
+          - update
       - apiGroups:
           - ""
         resources:
