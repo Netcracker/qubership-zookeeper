@@ -8,7 +8,7 @@ rules:
   - apiGroups:
       - netcracker.com
     resources:
-      - "*"
+      - zookeeperservices
     verbs:
       - create
       - get
@@ -17,6 +17,20 @@ rules:
       - update
       - watch
       - delete
+  - apiGroups:
+      - netcracker.com
+    resources:
+      - zookeeperservices/status
+    verbs:
+      - get
+      - patch
+      - update
+  - apiGroups:
+      - netcracker.com
+    resources:
+      - zookeeperservices/finalizers
+    verbs:
+      - update
   - apiGroups:
       - ""
     resources:
