@@ -20,6 +20,6 @@
 
 These steps need a cluster and cannot be done locally. The user runs them.
 
-- [ ] 4.1 Fresh install with the narrowed Role and verify the install succeeds and the `ZooKeeperService` resource reaches the `Successful` condition. If the deployment user is limited to the documented permissions, also give them the `apps` permissions the guide lacks (see `design.md`).
-- [ ] 4.2 Upgrade an existing release to the narrowed Role, and verify it succeeds. Check the operator logs for `forbidden` errors on `zookeeperservices`, `zookeeperservices/status` or `zookeeperservices/finalizers`. A `forbidden` error means a verb or subresource is missing: add it here and in the kubebuilder markers.
-- [ ] 4.3 Run the integration tests, including `zookeeper_crud` and `zookeeper_backup_daemon` (`robot -i zookeeper_crudORzookeeper_backup_daemon ./tests`), and verify they pass.
+- [x] 4.1 Fresh install with the narrowed Role and verify the install succeeds and the `ZooKeeperService` resource reaches the `Successful` condition. If the deployment user is limited to the documented permissions, also give them the `apps` permissions the guide lacks (see `design.md`).
+- [x] 4.2 Upgrade an existing release to the narrowed Role, and verify it succeeds. Check the operator logs for `forbidden` errors on `zookeeperservices`, `zookeeperservices/status` or `zookeeperservices/finalizers`. A `forbidden` error means a verb or subresource is missing: add it here and in the kubebuilder markers.
+- [x] 4.3 Run the integration tests, including `zookeeper_crud` and `zookeeper_backup_daemon` (`robot -i zookeeper_crudORzookeeper_backup_daemon ./tests`), and verify they pass.
