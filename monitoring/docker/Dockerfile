@@ -1,10 +1,20 @@
+# Package mirror overrides for internal builds. `docker build .` without arguments is unchanged.
+#   docker build --build-arg APK_REPO=https://mirror.example.com/alpine \
+#                --build-arg PIP_INDEX_URL=https://mirror.example.com/api/pypi/group/simple .
 FROM telegraf:1.40-alpine
+
+ARG APK_REPO=""
+ARG PIP_INDEX_URL=https://pypi.org/simple
 
 ENV ZOOKEEPER_MONITORING_HOME=/opt/zookeeper-monitoring \
     MONITORING_LOGS=/tmp/monitoring/logs
 
-RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.24/main" > /etc/apk/repositories && \
-    echo "https://dl-cdn.alpinelinux.org/alpine/v3.24/community" >> /etc/apk/repositories
+RUN set -eu; \
+    if [ -n "$APK_REPO" ]; then \
+      alpine_release="$(cat /etc/alpine-release)"; \
+      apk_mirror="${APK_REPO%/}/v${alpine_release%.*}"; \
+      printf '%s\n' "$apk_mirror/main" "$apk_mirror/community" > /etc/apk/repositories; \
+    fi
 
 RUN mkdir -p ${ZOOKEEPER_MONITORING_HOME}
 
@@ -17,7 +27,7 @@ RUN set -x \
     && apk add --upgrade --no-cache bash curl tini python3 apk-tools openssl \
        net-snmp-tools net-snmp-agent-libs net-snmp-libs
 
-RUN rm /usr/lib/python3.14/EXTERNALLY-MANAGED
+RUN rm -f /usr/lib/python3*/EXTERNALLY-MANAGED
 
 RUN  python3 -m ensurepip \
     && rm -r /usr/lib/python*/ensurepip \

@@ -1,7 +1,13 @@
+# Package mirror overrides for internal builds. `docker build .` without arguments is unchanged.
+#   docker build --build-arg APK_REPO=https://mirror.example.com/alpine \
+#                --build-arg GOPROXY=https://mirror.example.com/api/go/group,direct .
+# GOSUMDB=off disables Go checksum verification; use it only for a mirror that serves no checksum database.
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine3.24 as builder
 ARG BUILDPLATFORM
 ARG TARGETOS
 ARG TARGETARCH
+ARG GOPROXY=https://proxy.golang.org,direct
+ARG GOSUMDB=sum.golang.org
 
 WORKDIR /workspace
 # Copy the Go Modules manifests
@@ -21,6 +27,8 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} GO111MODULE=on go build 
 
 FROM eclipse-temurin:21-jdk-alpine-3.24
 
+ARG APK_REPO=""
+
 ENV ZOOKEEPER_HOME=/opt/zookeeper \
     ZOOKEEPER_OPT=/var/opt/zookeeper \
     ZOOKEEPER_DATA=/var/opt/zookeeper/data \
@@ -34,6 +42,13 @@ ENV ZOOKEEPER_HOME=/opt/zookeeper \
 
 WORKDIR /
 COPY --from=builder --chown=${USER_UID} /workspace/zookeeper-assistant .
+
+RUN set -eu; \
+    if [ -n "$APK_REPO" ]; then \
+      alpine_release="$(cat /etc/alpine-release)"; \
+      apk_mirror="${APK_REPO%/}/v${alpine_release%.*}"; \
+      printf '%s\n' "$apk_mirror/main" "$apk_mirror/community" > /etc/apk/repositories; \
+    fi
 
 # Install misc tools
 RUN set -x \
