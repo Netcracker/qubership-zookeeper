@@ -1,0 +1,22 @@
+# Tasks
+
+## 1. Operator: resizer annotation cleanup
+
+- [x] 1.1 Add a `pvcChangedByJobAnnotation = "pvc-changed-by-job-from"` constant in `operator/controllers/zookeeperservice_reconciler.go`. Remove the earlier size-comparing helper; the operator does not compare sizes. Verify with `go build ./...` from `operator/`.
+- [x] 1.2 In `updatePersistentVolumeClaim`, after `growServerDataClaim`, treat a present `pvc-changed-by-job-from` on the found claim as a change, so Update runs even when the size and `global.pvc.annotations` are unchanged. Delete the marker once, after the `global.pvc.annotations` copy, so a `predefined_claim` copy cannot restore it. Verify by reading that the early `return nil` requires no size, global-annotation, or resizer-annotation change.
+- [x] 1.3 In `operator/controllers/zookeeperservice_reconciler_test.go`, cover `updatePersistentVolumeClaim` with fake-client table tests: matching size removes only the resizer annotation; the annotation is the only one; a larger desired size removes the annotation and grows the claim; a smaller desired size fails with the existing shrink error and the claim is not written; a `predefined_claim` copy removes the annotation; a claim without the annotation and without changes is not written. Verify with `go test ./controllers/` from `operator/`.
+
+## 2. Helm: size check for resized claims
+
+- [x] 2.1 In `operator/charts/helm/zookeeper-service/templates/_helpers.tpl`, add `zookeeper.validateResizedPvc`. It takes a dict with `name`, `namespace`, `size`, and `key`, looks up that claim, and returns the error line only when the claim carries `pvc-changed-by-job-from` and `spec.resources.requests.storage` differs from `toString` of `size` (plain string equality). Otherwise it returns an empty string. Rewrite `zookeeper.validateResizedPvcs` to call it on the spot for server claims `pvc-<name>-1..replicas`, the snapshots claim, and the backup storage claim (only with `backupDaemon.install`). It skips `predefined_claim`, uses the same defaults as `cr.yaml` (`2Gi`, `1Gi`, `pvc-<name>-snapshots`), builds no list of claims, collects the non-empty results, and makes a single `fail` call with all of them. Keep the include at the top of `templates/cr.yaml`. Verify that `helm template zookeeper-service .` succeeds with default values and with `resource-profiles/*` values files, and that the output is identical to `HEAD`.
+- [ ] 2.2 Verify the check against a live namespace (kind or a dev cluster): create an annotated `pvc-<name>-1` with `spec.resources.requests.storage` `1Gi` and run `helm upgrade --install --dry-run=server`. With `zooKeeper.storage.size=2Gi` and with `1024Mi`, it must fail with the documented message. With `1Gi` it must succeed. An unannotated claim must never fail. Record the commands and outputs in the PR description. If no cluster is available, state that in the PR.
+
+## 3. Documentation
+
+- [x] 3.1 In the "Persistent Volume Resizing by an External Job" section of `docs/public/installation.md`, remove the operator size-check paragraph. State that the operator only removes the annotation without comparing sizes, that `helm install`/`upgrade` always run the check, and that only `helm template` and client-side dry runs, which deploy nothing, skip it. Say that sizes are specified in Gi. State the `get` grant on `persistentvolumeclaims` in the release namespace that the Helm user needs for `lookup`, and that the check is skipped without it. Keep the three values keys, the Helm error text, the fix, the reserved-key note. Verify that the section no longer mentions an operator size error.
+- [x] 3.2 In `docs/public/troubleshooting.md` and the `troubleshoot-zookeeper` skill copies under `.claude`, `.agents`, and `agent-packages`, remove the operator error message. Keep the Helm error, and say that the operator only removes the annotation. Verify with `grep -r "by the volume resizer (annotation"` that no copy still has the operator message, and that `.claude` and `.agents` stay identical.
+
+## 4. Integration checks
+
+- [x] 4.1 Build the operator image with `docker build` from `operator/` and verify that the build succeeds.
+- [x] 4.2 Run `make test` (or its vet and test steps when `controller-gen` cannot run on the host) and `helm template zookeeper-service .` once more after all groups, and verify that both pass. No Robot Framework test is added: the check needs a Helm render against a live cluster, and the demo Docker Compose stack has no PVCs. State this in the PR.

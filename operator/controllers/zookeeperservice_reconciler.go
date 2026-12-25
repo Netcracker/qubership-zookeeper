@@ -37,6 +37,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 )
 
+// pvcChangedByJobAnnotation marks a claim that an external volume resizer has changed.
+const pvcChangedByJobAnnotation = "pvc-changed-by-job-from"
+
 // ZooKeeperServiceReconciler reconciles a ZooKeeperService object
 type ZooKeeperServiceReconciler struct {
 	// This client, initialized using mgr.Client() above, is a split client
@@ -110,7 +113,8 @@ func (r *ZooKeeperServiceReconciler) updatePersistentVolumeClaim(foundPersistent
 		return err
 	}
 	annotationsChanged := !maps.Equal(persistentVolumeClaim.Annotations, cr.Status.PVCStatus.Annotations)
-	if !sizeChanged && !annotationsChanged {
+	_, pvcChangedByJobAnnotationExists := foundPersistentVolumeClaim.Annotations[pvcChangedByJobAnnotation]
+	if !sizeChanged && !annotationsChanged && !pvcChangedByJobAnnotationExists {
 		return nil
 	}
 	if annotationsChanged {
@@ -124,6 +128,7 @@ func (r *ZooKeeperServiceReconciler) updatePersistentVolumeClaim(foundPersistent
 			}
 		}
 	}
+	delete(foundPersistentVolumeClaim.Annotations, pvcChangedByJobAnnotation)
 	logger.Info("Updating the found persistent volume claim",
 		"PersistentVolumeClaim.Namespace", foundPersistentVolumeClaim.Namespace, "PersistentVolumeClaim.Name", foundPersistentVolumeClaim.Name)
 	return r.Client.Update(context.TODO(), foundPersistentVolumeClaim)

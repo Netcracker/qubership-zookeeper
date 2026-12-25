@@ -1,75 +1,72 @@
 The following topics are covered in this chapter:
 
 <!-- TOC -->
-- [Single Node Failure](#single-node-failure)
-  - [Description](#description)
-  - [Alerts](#alerts)
-  - [Stack Trace(s)](#stack-traces)
-  - [How to Solve](#how-to-solve)
-  - [Recommendations](#recommendations)
-  
-- [All Nodes Failure](#all-nodes-failure)
-  - [Description](#description-1)
-  - [Alerts](#alerts-1)
-  - [Stack Trace(s)](#stack-traces-1)
-  - [How to Solve](#how-to-solve-1)
-  - [Recommendations](#recommendations-1)
-  
-- [CPU Limit](#cpu-limit)
-  - [Description](#description-2)
-  - [Alerts](#alerts-2)
-  - [Stack Trace(s)](#stack-traces-2)
-  - [How to Solve](#how-to-solve-2)
-  - [Recommendations](#recommendations-2)
-  
-- [Memory Limit](#memory-limit)
-  - [Description](#description-3)
-  - [Alerts](#alerts-3)
-  - [Stack Trace(s)](#stack-traces-3)
-  - [How to Solve](#how-to-solve-3)
-  - [Recommendations](#recommendations-3)
-  
-- [Disk Filled on All Nodes](#disk-filled-on-all-nodes)
-  - [Description](#description-4)
-  - [Alerts](#alerts-4)
-  - [Stack Trace(s)](#stack-traces-4)
-  - [How to Solve](#how-to-solve-4)
-  - [Recommendations](#recommendations-4)
-  
-- [Last Backup Has Failed](#last-backup-has-failed)
-  - [Description](#description-5)
-  - [Alerts](#alerts-5)
-  - [Stack Trace(s)](#stack-traces-5)
-  - [How to Solve](#how-to-solve-5)
-  - [Recommendations](#recommendations-5)
-  
-- [Data Is Out of Space](#data-is-out-of-space)
-  - [Description](#description-6)
-  - [Alerts](#alerts-6)
-  - [Stack Trace(s)](#stack-traces-6)
-  - [How to Solve](#how-to-solve-6)
-  - [Recommendations](#recommendations-6)
-  
-- [Clients Cannot Connect To ZooKeeper with Connection Loss Error](#clients-cannot-connect-to-zookeeper-with-connection-loss-error)
-  - [Description](#description-7)
-  - [Alerts](#alerts-7)
-  - [Stack Trace(s)](#stack-traces-7)
-  - [How to Solve](#how-to-solve-7)
-  - [Recommendations](#recommendations-7)
-  
-- [Container Failed with Error: container has runAsNonRoot and image will run as root](#container-failed-with-error-container-has-runasnonroot-and-image-will-run-as-root)
-  - [Description](#description-8)
-  - [Alerts](#alerts-8)
-  - [Stack Trace(s)](#stack-traces-8)
-  - [How to Solve](#how-to-solve-8)
-  - [Recommendations](#recommendations-8)
-  
-- [ZooKeeper Backup Daemon Failed with PermissionError](#zookeeper-backup-daemon-failed-with-permissionerror)
-  - [Description](#description-9)
-  - [Alerts](#alerts-9)
-  - [Stack Trace(s)](#stack-traces-9)
-  - [How to Solve](#how-to-solve-9)
-  - [Recommendations](#recommendations-9)
+  * [Single Node Failure](#single-node-failure)
+    * [Description](#description)
+    * [Alerts](#alerts)
+    * [Stack trace(s)](#stack-traces)
+    * [How to solve](#how-to-solve)
+    * [Recommendations](#recommendations)
+  * [All Nodes Failure](#all-nodes-failure)
+    * [Description](#description-1)
+    * [Alerts](#alerts-1)
+    * [Stack trace(s)](#stack-traces-1)
+    * [How to solve](#how-to-solve-1)
+    * [Recommendations](#recommendations-1)
+  * [CPU Limit](#cpu-limit)
+    * [Description](#description-2)
+    * [Alerts](#alerts-2)
+    * [Stack trace(s)](#stack-traces-2)
+    * [How to solve](#how-to-solve-2)
+    * [Recommendations](#recommendations-2)
+  * [Memory Limit](#memory-limit)
+    * [Description](#description-3)
+    * [Alerts](#alerts-3)
+    * [Stack trace(s)](#stack-traces-3)
+    * [How to solve](#how-to-solve-3)
+    * [Recommendations](#recommendations-3)
+  * [Disk Filled on All Nodes](#disk-filled-on-all-nodes)
+    * [Description](#description-4)
+    * [Alerts](#alerts-4)
+    * [Stack trace(s)](#stack-traces-4)
+    * [How to solve](#how-to-solve-4)
+    * [Recommendations](#recommendations-4)
+  * [Last Backup Has Failed](#last-backup-has-failed)
+    * [Description](#description-5)
+    * [Alerts](#alerts-5)
+    * [Stack trace(s)](#stack-traces-5)
+    * [How to solve](#how-to-solve-5)
+    * [Recommendations](#recommendations-5)
+  * [Data Is Out of Space](#data-is-out-of-space)
+    * [Description](#description-6)
+    * [Alerts](#alerts-6)
+    * [Stack trace(s)](#stack-traces-6)
+    * [How to solve](#how-to-solve-6)
+    * [Recommendations](#recommendations-6)
+  * [Clients Cannot Connect To ZooKeeper with Connection Loss Error](#clients-cannot-connect-to-zookeeper-with-connection-loss-error)
+    * [Description](#description-7)
+    * [Alerts](#alerts-7)
+    * [Stack trace(s)](#stack-traces-7)
+    * [How to solve](#how-to-solve-7)
+    * [Recommendations](#recommendations-7)
+  * [Container Failed with Error: container has runAsNonRoot and image will run as root](#container-failed-with-error-container-has-runasnonroot-and-image-will-run-as-root)
+    * [Description](#description-8)
+    * [Alerts](#alerts-8)
+    * [Stack trace(s)](#stack-traces-8)
+    * [How to solve](#how-to-solve-8)
+    * [Recommendations](#recommendations-8)
+  * [ZooKeeper Backup Daemon Failed with PermissionError](#zookeeper-backup-daemon-failed-with-permissionerror)
+    * [Description](#description-9)
+    * [Alerts](#alerts-9)
+    * [Stack trace(s)](#stack-traces-9)
+    * [How to solve](#how-to-solve-9)
+    * [Recommendations](#recommendations-9)
+  * [Helm Fails for a Volume Resized by an External Job](#helm-fails-for-a-volume-resized-by-an-external-job)
+    * [Description](#description-10)
+    * [Alerts](#alerts-10)
+    * [Stack trace(s)](#stack-traces-10)
+    * [How to solve](#how-to-solve-10)
+    * [Recommendations](#recommendations-10)
 <!-- TOC -->
 
 ## Single Node Failure
@@ -447,6 +444,40 @@ securityContext:
 ### Recommendations
 
 Not applicable.
+
+## Helm Fails for a Volume Resized by an External Job
+
+### Description
+
+An external persistent volume resizer job changed a ZooKeeper PersistentVolumeClaim and marked it with the `pvc-changed-by-job-from` annotation.
+The size in the Helm values no longer matches the claim's `spec.resources.requests.storage`.
+Helm refuses the install or upgrade, so a shrunk volume is not grown back by the operator.
+
+### Alerts
+
+Not applicable.
+
+### Stack trace(s)
+
+```text
+Error: ... execution error at (zookeeper-service/templates/cr.yaml:...):
+PVC pvc-zookeeper-1 was resized to 1Gi by the volume resizer, but zooKeeper.storage.size is 2Gi. Set zooKeeper.storage.size to 1Gi and retry.
+```
+
+The error lists every mismatched claim together with its current size, the Helm values key to change, and the value to set.
+
+### How to solve
+
+1. Set each values key named in the error message to the value the message gives for it.
+2. Run `helm upgrade` again against the cluster.
+
+Do not remove the annotation by hand to get past the check. Without it, Helm no longer checks the claim,
+and the operator grows a shrunk volume back to the values size, or rejects the update when the claim is larger than the value.
+
+### Recommendations
+
+Update the size values in the deployment parameters as part of every resizer run.
+Do not set `pvc-changed-by-job-from` in `global.pvc.annotations`; the key is reserved for the resizer job.
 
 ## Memory limit procedure
 
