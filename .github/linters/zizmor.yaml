@@ -12,4 +12,4 @@ rules:
   # reference this repository has not pinned yet; pinning it is a separate change.
   unpinned-uses:
     ignore:
-      - clean.yml:49
+      - clean.yml:55
