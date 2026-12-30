@@ -114,7 +114,84 @@ RUN set -x \
     && ln -s /opt/async-profiler-3.0-linux-x64/profiler.sh /usr/local/bin/profiler \
     && rm -f ${TMP_DIR}/async-profiler-3.0-linux-x64.tar.gz
 
+ARG NETTY_VERSION="4.1.139.Final"
+RUN set -x \
+    && rm -f ${ZOOKEEPER_HOME}/lib/netty-*-4.1.138.Final.jar \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/netty-buffer-${NETTY_VERSION}.jar \
+        "https://repo1.maven.org/maven2/io/netty/netty-buffer/${NETTY_VERSION}/netty-buffer-${NETTY_VERSION}.jar" \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/netty-codec-${NETTY_VERSION}.jar \
+        "https://repo1.maven.org/maven2/io/netty/netty-codec/${NETTY_VERSION}/netty-codec-${NETTY_VERSION}.jar" \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/netty-common-${NETTY_VERSION}.jar \
+        "https://repo1.maven.org/maven2/io/netty/netty-common/${NETTY_VERSION}/netty-common-${NETTY_VERSION}.jar" \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/netty-handler-${NETTY_VERSION}.jar \
+        "https://repo1.maven.org/maven2/io/netty/netty-handler/${NETTY_VERSION}/netty-handler-${NETTY_VERSION}.jar" \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/netty-resolver-${NETTY_VERSION}.jar \
+        "https://repo1.maven.org/maven2/io/netty/netty-resolver/${NETTY_VERSION}/netty-resolver-${NETTY_VERSION}.jar" \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/netty-transport-${NETTY_VERSION}.jar \
+        "https://repo1.maven.org/maven2/io/netty/netty-transport/${NETTY_VERSION}/netty-transport-${NETTY_VERSION}.jar" \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/netty-transport-classes-epoll-${NETTY_VERSION}.jar \
+        "https://repo1.maven.org/maven2/io/netty/netty-transport-classes-epoll/${NETTY_VERSION}/netty-transport-classes-epoll-${NETTY_VERSION}.jar" \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/netty-transport-native-epoll-${NETTY_VERSION}.jar \
+        "https://repo1.maven.org/maven2/io/netty/netty-transport-native-epoll/${NETTY_VERSION}/netty-transport-native-epoll-${NETTY_VERSION}.jar" \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/netty-transport-native-unix-common-${NETTY_VERSION}.jar \
+        "https://repo1.maven.org/maven2/io/netty/netty-transport-native-unix-common/${NETTY_VERSION}/netty-transport-native-unix-common-${NETTY_VERSION}.jar"
 
+ARG LOGBACK_VERSION="1.3.16"
+# Replace logback 1.3.15 bundled with ZooKeeper 3.8.8 (CVE-2025-11226)
+RUN set -x \
+    && rm -f ${ZOOKEEPER_HOME}/lib/logback-classic-1.3.15.jar ${ZOOKEEPER_HOME}/lib/logback-core-1.3.15.jar \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/logback-classic-${LOGBACK_VERSION}.jar \
+        "https://repo1.maven.org/maven2/ch/qos/logback/logback-classic/${LOGBACK_VERSION}/logback-classic-${LOGBACK_VERSION}.jar" \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/logback-core-${LOGBACK_VERSION}.jar \
+        "https://repo1.maven.org/maven2/ch/qos/logback/logback-core/${LOGBACK_VERSION}/logback-core-${LOGBACK_VERSION}.jar"
+
+ARG JACKSON_VERSION="2.22.4"
+# Replace jackson-databind 2.22.3 bundled with ZooKeeper 3.8.8 (CVE-2026-110879)
+RUN set -x \
+    && rm -f ${ZOOKEEPER_HOME}/lib/jackson-databind-2.22.3.jar ${ZOOKEEPER_HOME}/lib/jackson-core-2.22.3.jar \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/jackson-databind-${JACKSON_VERSION}.jar \
+        "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-databind/${JACKSON_VERSION}/jackson-databind-${JACKSON_VERSION}.jar" \
+    && wget \
+        --no-check-certificate \
+        -nv \
+        -O ${ZOOKEEPER_HOME}/lib/jackson-core-${JACKSON_VERSION}.jar \
+        "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/${JACKSON_VERSION}/jackson-core-${JACKSON_VERSION}.jar"
 
 COPY docker/config/ ${ZOOKEEPER_HOME}/conf/
 COPY docker/docker-entrypoint.sh /
