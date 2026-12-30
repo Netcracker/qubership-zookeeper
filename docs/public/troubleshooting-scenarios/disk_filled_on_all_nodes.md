@@ -72,7 +72,7 @@ autopurge.snapRetainCount=3
 autopurge.purgeInterval=6
 ```
 
-For more information, refer to Maintenance documentation located at <http://zookeeper.apache.org/doc/current/zookeeperAdmin.html#sc_maintenance>.
+For more information, refer to Maintenance documentation located at <http://zookeeper.apache.org/doc/r3.8.8/zookeeperAdmin.html#sc_maintenance>.
 
 Still we recommend to watch for disk usage and to execute the following commands to clear snapshots
 and logs when disk is > 85% usage:
