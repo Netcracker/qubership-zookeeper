@@ -2,7 +2,7 @@
 #   docker build --build-arg APK_REPO=https://mirror.example.com/alpine \
 #                --build-arg GOPROXY=https://mirror.example.com/api/go/group,direct .
 # GOSUMDB=off disables Go checksum verification; use it only for a mirror that serves no checksum database.
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine3.24 as builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine3.25 as builder
 ARG BUILDPLATFORM
 ARG TARGETOS
 ARG TARGETARCH
