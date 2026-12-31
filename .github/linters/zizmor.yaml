@@ -1,0 +1,32 @@
+rules:
+  dangerous-triggers:
+    ignore:
+      - cla.yaml
+      - pr-assigner.yml
+      # zizmor 1.31.0 and later flag issue_comment, which this workflow needs to filter comments.
+      # It has no checkout and no run step, and the action reads the comment through the GitHub API.
+      - profanity-filter.yaml
+  secrets-outside-env:
+    disable: true
+  # The findings below are pre-existing in workflows this repository owns. super-linter
+  # lints only the files a pull request touched, so they start to fail this job as soon as
+  # a change touches one of these workflows. They are ignored per file, the way
+  # actionlint.yml ignores its pre-existing messages.
+  unpinned-uses:
+    config:
+      policies:
+        "*": "ref-pin"
+    ignore:
+      - automatic-pr-labeler.yaml
+      - pr-conventional-commits.yaml
+      - tag.yaml
+  template-injection:
+    ignore:
+      - automatic-pr-labeler.yaml
+      - pr-assigner.yml
+  artipacked:
+    ignore:
+      - tag.yaml
+  excessive-permissions:
+    ignore:
+      - tag.yaml
