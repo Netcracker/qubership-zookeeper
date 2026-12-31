@@ -1,4 +1,4 @@
-FROM telegraf:1.40-alpine
+FROM telegraf:1.41-alpine
 
 ENV ZOOKEEPER_MONITORING_HOME=/opt/zookeeper-monitoring \
     MONITORING_LOGS=/tmp/monitoring/logs
@@ -21,7 +21,7 @@ RUN rm /usr/lib/python3.14/EXTERNALLY-MANAGED
 
 RUN  python3 -m ensurepip \
     && rm -r /usr/lib/python*/ensurepip \
-    && pip3 install --no-cache-dir --upgrade pip==26.2.1 \
+    && pip3 install --no-cache-dir --upgrade pip==26.2.2 \
     && pip3 install --no-cache-dir setuptools==84.0.0 \
     && pip3 install -r ${ZOOKEEPER_MONITORING_HOME}/requirements.txt \
     && chmod -R 777 ${ZOOKEEPER_MONITORING_HOME}/exec-scripts \

@@ -10,12 +10,12 @@ All of these kinds of services are used in some form or another by distributed a
 
 ## Official sources
 
-| Name              | Type    | Language | Link                                                                |
-|-------------------|---------|----------|---------------------------------------------------------------------|
-| Web-site          | Article | EN       | [Link](https://zookeeper.apache.org/)                               |
-| Documentation     | Article | EN       | [Link](https://zookeeper.apache.org/doc/current/index.html)         |
-| Overview          | Article | EN       | [Link](https://zookeeper.apache.org/doc/current/zookeeperOver.html) |
-| ZooKeeper Curator | Article | EN       | [Link](https://curator.apache.org/docs/about)                       |
+| Name              | Type    | Language | Link                                                                   |
+|-------------------|---------|----------|------------------------------------------------------------------------|
+| Web-site          | Article | EN       | [ZooKeeper](https://zookeeper.apache.org/)                             |
+| Documentation     | Article | EN       | [Documentation](https://zookeeper.apache.org/doc/r3.8.8/index.html)    |
+| Overview          | Article | EN       | [Overview](https://zookeeper.apache.org/doc/r3.8.8/zookeeperOver.html) |
+| ZooKeeper Curator | Article | EN       | [ZooKeeper Curator](https://curator.apache.org/docs/about)             |
 
 ## External sources
 
@@ -38,7 +38,7 @@ If ZooKeeper is secured, then you need to specify creds. For more info visit [Se
 
 After that you will working in specific ZooKeeper terminal where you can go through zNodes and work with them.
 
-You can read more in [Connecting to ZooKeeper article](https://zookeeper.apache.org/doc/current/zookeeperStarted.html#sc_ConnectingToZooKeeper).
+You can read more in [Connecting to ZooKeeper article](https://zookeeper.apache.org/doc/r3.8.8/zookeeperStarted.html#sc_ConnectingToZooKeeper).
 
 ### Working with ZooKeeper via UI
 
