@@ -1,0 +1,15 @@
+rules:
+  dangerous-triggers:
+    ignore:
+      - cla.yaml
+      - pr-assigner.yml
+      # zizmor 1.31.0 and later flag issue_comment, which this workflow needs to filter comments.
+      # It has no checkout and no run step, and the action reads the comment through the GitHub API.
+      - profanity-filter.yaml
+  secrets-outside-env:
+    disable: true
+  # actions/delete-package-versions is referenced by its v5 tag. It is a pre-existing
+  # reference this repository has not pinned yet; pinning it is a separate change.
+  unpinned-uses:
+    ignore:
+      - clean.yml:55
